@@ -1,4 +1,4 @@
-import { createRouter } from "@/lib/create-app"
+import { createRouter } from "@/lib/create-router"
 import history from "@/routes/admin/history"
 import providers from "@/routes/admin/providers"
 import sessions from "@/routes/admin/sessions"

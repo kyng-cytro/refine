@@ -6,7 +6,6 @@ import { resolve } from "path"
 const bundled = [
   "@refine/sdk",
   "@refine/schemas",
-  "@refine/models",
   "@refine/versions",
   "ofetch",
   "electron-updater",

@@ -1,11 +1,10 @@
+import { DAY_MS } from "@/lib/constants"
 import { db, orm, schema } from "@/lib/db"
-import { env } from "bun"
+import { env } from "@/lib/env"
 import consola from "consola"
 
-const DAY_MS = 86_400_000
-const INTERVAL_MS = 12 * 60 * 60 * 1000
-
 export const pruneHistory = async (days: number): Promise<number> => {
+  if (days <= 0) return 0
   const cutoff = new Date(Date.now() - days * DAY_MS)
   const deleted = await db
     .delete(schema.history)
@@ -14,18 +13,11 @@ export const pruneHistory = async (days: number): Promise<number> => {
   return deleted.length
 }
 
-export const startRetention = (): void => {
-  const days = env.HISTORY_RETENTION_DAYS
-  if (!days || days <= 0) return
-
-  const run = () =>
-    pruneHistory(days)
-      .then((n) => {
-        if (n > 0) consola.info(`[RETENTION] pruned ${n} history rows`)
-      })
-      .catch((e) => consola.error(`[RETENTION] ${e}`))
-
-  consola.info(`Retention enabled: history older than ${days}d`)
-  run()
-  setInterval(run, INTERVAL_MS)
+export const pruneExpiredHistory = async (): Promise<void> => {
+  try {
+    const pruned = await pruneHistory(env.HISTORY_RETENTION_DAYS)
+    if (pruned > 0) consola.info(`[RETENTION] pruned ${pruned} history rows`)
+  } catch (error) {
+    consola.error(`[RETENTION] ${error}`)
+  }
 }

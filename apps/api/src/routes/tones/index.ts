@@ -1,4 +1,4 @@
-import { createRouter } from "@/lib/create-app"
+import { createRouter } from "@/lib/create-router"
 import * as handlers from "@/routes/tones/tones.handlers"
 import * as routes from "@/routes/tones/tones.routes"
 

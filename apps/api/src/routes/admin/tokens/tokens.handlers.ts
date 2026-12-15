@@ -1,28 +1,22 @@
 import type { AppRouteHandler } from "@/lib/context"
+import { orFail } from "@/lib/errors"
+import { publicUrl } from "@/lib/public-url"
 import * as dal from "@/routes/admin/tokens/tokens.dal"
 import type { Create, List } from "@/routes/admin/tokens/tokens.routes"
-import { HTTPException } from "hono/http-exception"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
-export const list: AppRouteHandler<List> = async (c) => {
-  try {
-    return c.json(await dal.getAll(), HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:TOKENS:LIST] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to fetch tokens",
-    })
-  }
-}
+export const list: AppRouteHandler<List> = orFail(
+  "Failed to fetch tokens",
+  async (c) => {
+    return c.json(await dal.getAll(publicUrl(c)), HttpStatusCodes.OK)
+  },
+)
 
-export const create: AppRouteHandler<Create> = async (c) => {
-  try {
+export const create: AppRouteHandler<Create> = orFail(
+  "Failed to create token",
+  async (c) => {
     const { label, deviceType } = c.req.valid("json")
-    return c.json(await dal.create(label, deviceType), HttpStatusCodes.CREATED)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:TOKENS:CREATE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to create token",
-    })
-  }
-}
+    const token = await dal.create(label, deviceType, publicUrl(c))
+    return c.json(token, HttpStatusCodes.CREATED)
+  },
+)

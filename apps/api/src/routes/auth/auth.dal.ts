@@ -1,6 +1,5 @@
-import { db, schema, orm } from "@/lib/db"
+import { db, orm, schema, uuid } from "@/lib/db"
 import type { DeviceType } from "@refine/schemas"
-import { randomUUIDv7 } from "bun"
 
 export const findUnusedToken = async (token: string) => {
   return db.query.pairingTokens.findFirst({
@@ -21,7 +20,7 @@ export const createSession = async (
   deviceType: DeviceType,
   clientVersion: string | null,
 ) => {
-  const sessionToken = randomUUIDv7() + "-" + randomUUIDv7()
+  const sessionToken = `${uuid()}-${uuid()}`
 
   await db
     .update(schema.pairingTokens)

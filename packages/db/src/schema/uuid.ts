@@ -1,1 +1,1 @@
-export const uuid = (): string => (globalThis as any).Bun.randomUUIDv7()
+export { v7 as uuid } from "uuid"

@@ -7,7 +7,6 @@
     "type-check": "turbo type-check",
     "api:dev": "turbo dev --filter=@refine/api",
     "admin:dev": "turbo dev --filter=@refine/admin",
-    "db:seed": "turbo db:seed --filter=@refine/db",
     "admin:build": "turbo build --filter=@refine/admin",
     "db:migrate": "turbo db:migrate --filter=@refine/db",
     "db:generate": "turbo db:generate --filter=@refine/db",
@@ -18,6 +17,8 @@
     "mobile:eas:preview": "turbo eas:preview --filter=@refine/mobile",
     "mobile:eas:production": "turbo eas:production --filter=@refine/mobile",
     "mobile:eas:production-apk": "turbo eas:production-apk --filter=@refine/mobile",
+    "cf:dev": "bun run admin:build && wrangler d1 migrations apply DB --local && wrangler dev",
+    "cf:deploy": "bun run admin:build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "dev": "turbo dev --filter=@refine/api --filter=@refine/admin",
     "changeset": "changeset",
     "version-packages": "bun scripts/version-packages.ts && bun install --lockfile-only",
@@ -34,11 +35,11 @@
     "esbuild"
   ],
   "devDependencies": {
-    "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.31.0",
     "@types/bun": "latest",
     "turbo": "^2.9.6",
-    "typescript": "~5.8.3"
+    "typescript": "~5.8.3",
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
     "zod": "^4.3.6"

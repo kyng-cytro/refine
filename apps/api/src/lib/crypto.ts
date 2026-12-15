@@ -1,4 +1,4 @@
-import { env } from "bun"
+import { env } from "@/lib/env"
 
 const IV_LEN = 12
 
@@ -14,7 +14,11 @@ const key = () =>
 export const encrypt = async (plain: string): Promise<string> => {
   const iv = crypto.getRandomValues(new Uint8Array(IV_LEN))
   const encoded = new TextEncoder().encode(plain)
-  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(), encoded)
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    await key(),
+    encoded,
+  )
   const buf = Buffer.concat([iv, new Uint8Array(cipher)])
   return buf.toString("base64")
 }
@@ -23,6 +27,10 @@ export const decrypt = async (ciphertext: string): Promise<string> => {
   const buf = Buffer.from(ciphertext, "base64")
   const iv = buf.subarray(0, IV_LEN)
   const data = buf.subarray(IV_LEN)
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await key(), data)
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv },
+    await key(),
+    data,
+  )
   return new TextDecoder().decode(plain)
 }

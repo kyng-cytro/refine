@@ -50,7 +50,7 @@ refine/
 │   ├── desktop/    Electron desktop app (Windows/macOS/Linux)
 │   └── mobile/     Expo React Native app (Android only)
 ├── packages/
-│   ├── db/         Drizzle ORM schema, migrations, seed
+│   ├── db/         Drizzle ORM schema and migrations
 │   ├── models/     Provider/model catalog + icons
 │   ├── schemas/    Zod types shared across API, admin, SDK, apps
 │   └── sdk/        Typed API client used by mobile and desktop
@@ -64,11 +64,11 @@ refine/
 
 ```bash
 bun install
-bun run db:migrate && bun run db:seed
+bun run db:migrate
 bun run dev
 ```
 
-Copy `apps/api/.env.example` to `apps/api/.env` before running.
+Copy `apps/api/.env.sample` to `apps/api/.env` before running. `cf:dev` reads `ADMIN_TOKEN` and `ENCRYPTION_KEY` from a `.dev.vars` file in the repo root instead.
 
 | Command | What it does |
 |---|---|
@@ -79,7 +79,8 @@ Copy `apps/api/.env.example` to `apps/api/.env` before running.
 | `bun run type-check` | TypeScript across all packages |
 | `bun run db:generate` | Generate migration SQL from schema changes |
 | `bun run db:migrate` | Run pending migrations |
-| `bun run db:seed` | Seed default data |
+| `bun run cf:dev` | API + admin on the local Workers runtime with a local D1 |
+| `bun run cf:deploy` | Migrate D1 and deploy to Cloudflare |
 | `bun run desktop:dev` | Electron desktop app in dev |
 | `bun run desktop:dist` | Build desktop installers for the current OS |
 | `bun run mobile:android` | Build and run Android app |

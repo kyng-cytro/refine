@@ -37,4 +37,4 @@ ENV APP_ENV=production
 EXPOSE 3000
 
 WORKDIR /app/apps/api
-CMD bun run ../../packages/db/migrate.ts && bun run ../../packages/db/seed.ts && bun run src/index.ts
+CMD bun run ../../packages/db/migrate.ts && bun run src/platforms/bun/server.ts

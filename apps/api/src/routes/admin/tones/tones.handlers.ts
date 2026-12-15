@@ -1,76 +1,54 @@
-import { isUniqueViolation } from "@/lib/db"
 import type { AppRouteHandler } from "@/lib/context"
-import * as dal from "@/routes/admin/tones/tones.dal"
+import { orFail } from "@/lib/errors"
+import {
+  createTone,
+  GLOBAL,
+  listTones,
+  removeTone,
+  updateTone,
+} from "@/lib/tones"
 import type {
   Create,
   List,
   Remove,
   Update,
 } from "@/routes/admin/tones/tones.routes"
-import { HTTPException } from "hono/http-exception"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
-export const list: AppRouteHandler<List> = async (c) => {
-  try {
-    const tones = await dal.getAll()
+export const list: AppRouteHandler<List> = orFail(
+  "Failed to fetch global tones",
+  async (c) => {
+    const tones = await listTones(GLOBAL)
+    tones.sort((a, b) => a.name.localeCompare(b.name))
     return c.json(tones, HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:TONES:LIST] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to fetch global tones",
-    })
-  }
-}
+  },
+)
 
-export const create: AppRouteHandler<Create> = async (c) => {
-  try {
-    const data = c.req.valid("json")
-    const tone = await dal.create(data)
+export const create: AppRouteHandler<Create> = orFail(
+  "Failed to create global tone",
+  async (c) => {
+    const tone = await createTone(GLOBAL, c.req.valid("json"))
     return c.json(tone, HttpStatusCodes.CREATED)
-  } catch (error) {
-    if (isUniqueViolation(error)) {
-      return c.json(
-        { message: "A global tone with that slug already exists" },
-        HttpStatusCodes.CONFLICT,
-      )
-    }
-    c.var.logger.error(`[ADMIN:TONES:CREATE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to create global tone",
-    })
-  }
-}
+  },
+)
 
-export const update: AppRouteHandler<Update> = async (c) => {
-  try {
+export const update: AppRouteHandler<Update> = orFail(
+  "Failed to update global tone",
+  async (c) => {
     const { id } = c.req.valid("param")
-    const data = c.req.valid("json")
-    const tone = await dal.update(id, data)
+    const tone = await updateTone(GLOBAL, id, c.req.valid("json"))
     if (!tone)
       return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
     return c.json(tone, HttpStatusCodes.OK)
-  } catch (error) {
-    if (isUniqueViolation(error)) {
-      return c.json({ message: "A global tone with that slug already exists" }, HttpStatusCodes.CONFLICT)
-    }
-    c.var.logger.error(`[ADMIN:TONES:UPDATE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to update global tone",
-    })
-  }
-}
+  },
+)
 
-export const remove: AppRouteHandler<Remove> = async (c) => {
-  try {
-    const { id } = c.req.valid("param")
-    const deleted = await dal.remove(id)
+export const remove: AppRouteHandler<Remove> = orFail(
+  "Failed to delete global tone",
+  async (c) => {
+    const deleted = await removeTone(GLOBAL, c.req.valid("param").id)
     if (!deleted)
       return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
     return c.body(null, HttpStatusCodes.NO_CONTENT)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:TONES:DELETE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to delete global tone",
-    })
-  }
-}
+  },
+)

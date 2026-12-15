@@ -75,7 +75,7 @@ Your data is preserved in the `refine-data` volume; migrations run automatically
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `HOST` | No | `http://localhost:3000` | Public URL — used in pairing links |
+| `HOST` | No | The address you open it on | Public URL — used in pairing links. Set it when running behind a reverse proxy |
 | `PORT` | No | `3000` | Port the server listens on |
 | `APP_ENV` | No | `production` | `development` / `production` / `test` |
 | `LOG_LEVEL` | No | `info` | `trace` / `debug` / `info` / `warn` / `error` / `fatal` |

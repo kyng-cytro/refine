@@ -1,54 +1,29 @@
-import type { AnyColumn, SQL } from "drizzle-orm"
+import { and, lt, type AnyColumn, type SQL } from "drizzle-orm"
 
-export type PaginationQuery = {
-  cursor?: string | null
-  limit: number
-}
-
-type OrderDirection = "asc" | "desc"
+type PaginationQuery = { cursor?: string; limit: number }
 
 export const options = (
-  query: PaginationQuery,
-  config: {
-    where?: SQL
-    order: SQL[]
-    column: AnyColumn
-    direction?: OrderDirection
-  },
-) => {
-  const { limit, cursor = null } = query
-  const direction = config.direction ?? "asc"
-  return {
-    where: (_table: any, operators: any) => {
-      const base = config.where
-      if (!cursor) return base
-      const { column } = config
-      const condition =
-        direction === "desc"
-          ? operators.lt(column, cursor)
-          : operators.gt(column, cursor)
-      if (!base) return condition
-      return operators.and(base, condition)
-    },
-    limit: limit + 1,
-    orderBy: config.order,
-  }
-}
+  { cursor, limit }: PaginationQuery,
+  config: { where: SQL; orderBy: SQL[]; cursorColumn: AnyColumn },
+) => ({
+  where: and(
+    config.where,
+    cursor ? lt(config.cursorColumn, cursor) : undefined,
+  ),
+  orderBy: config.orderBy,
+  limit: limit + 1,
+})
 
-export const format = <TRow, TCursor, TOut>(
-  rows: TRow[],
-  config: {
-    limit: number
-    map: (row: TRow) => TOut
-    getCursor: (row: TRow) => TCursor
-  },
+export const format = <Row extends { id: string }, Item>(
+  rows: Row[],
+  limit: number,
+  map: (row: Row) => Item,
 ) => {
-  const hasMore = rows.length > config.limit
-  const page = rows.slice(0, config.limit)
-  const lastRow = page.at(-1)
+  const hasMore = rows.length > limit
+  const page = rows.slice(0, limit)
   return {
-    data: page.map(config.map),
+    data: page.map(map),
     hasMore,
-    nextCursor: hasMore && lastRow ? config.getCursor(lastRow) : null,
+    nextCursor: hasMore ? page.at(-1)!.id : null,
   }
 }

@@ -1,6 +1,7 @@
 import { resolveProviders } from "@/lib/availability"
-import { HOST } from "@/lib/constants"
 import type { AppRouteHandler } from "@/lib/context"
+import { orFail } from "@/lib/errors"
+import { publicUrl } from "@/lib/public-url"
 import { getModel } from "@refine/models"
 import * as dal from "@/routes/admin/providers/providers.dal"
 import type {
@@ -11,26 +12,21 @@ import type {
   ToggleSessionModel,
   Upsert,
 } from "@/routes/admin/providers/providers.routes"
-import type { ModelProvider } from "@refine/schemas"
-import { HTTPException } from "hono/http-exception"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
-export const setupStatus: AppRouteHandler<SetupStatus> = async (c) => {
-  try {
+export const setupStatus: AppRouteHandler<SetupStatus> = orFail(
+  "Failed to check setup status",
+  async (c) => {
     return c.json(
-      { configured: await dal.isConfigured(), url: HOST },
+      { configured: await dal.isConfigured(), url: publicUrl(c) },
       HttpStatusCodes.OK,
     )
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SETUP:STATUS] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to check setup status",
-    })
-  }
-}
+  },
+)
 
-export const listProviders: AppRouteHandler<ListProviders> = async (c) => {
-  try {
+export const listProviders: AppRouteHandler<ListProviders> = orFail(
+  "Failed to fetch providers",
+  async (c) => {
     const resolved = await resolveProviders()
     return c.json(
       resolved.map((p) => ({
@@ -45,33 +41,25 @@ export const listProviders: AppRouteHandler<ListProviders> = async (c) => {
       })),
       HttpStatusCodes.OK,
     )
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:PROVIDERS:LIST] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to fetch providers",
-    })
-  }
-}
+  },
+)
 
-export const upsert: AppRouteHandler<Upsert> = async (c) => {
-  try {
+export const upsert: AppRouteHandler<Upsert> = orFail(
+  "Failed to update provider",
+  async (c) => {
     const { provider } = c.req.valid("param")
     const { apiKey, enabled } = c.req.valid("json")
-    const row = await dal.upsert(provider as ModelProvider, apiKey, enabled)
+    const row = await dal.upsert(provider, apiKey, enabled)
     return c.json(
-      { provider: row.slug as ModelProvider, enabled: row.enabled },
+      { provider: provider, enabled: row.enabled },
       HttpStatusCodes.OK,
     )
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:PROVIDERS:UPSERT] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to update provider",
-    })
-  }
-}
+  },
+)
 
-export const toggleModel: AppRouteHandler<ToggleModel> = async (c) => {
-  try {
+export const toggleModel: AppRouteHandler<ToggleModel> = orFail(
+  "Failed to toggle model",
+  async (c) => {
     const { provider, modelId } = c.req.valid("param")
     const { enabled } = c.req.valid("json")
     const config = getModel(modelId)
@@ -83,18 +71,12 @@ export const toggleModel: AppRouteHandler<ToggleModel> = async (c) => {
     }
     const pref = await dal.setGlobalModel(modelId, enabled)
     return c.json({ enabled: pref.enabled }, HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:PROVIDERS:TOGGLE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to toggle model",
-    })
-  }
-}
+  },
+)
 
-export const toggleSessionModel: AppRouteHandler<ToggleSessionModel> = async (
-  c,
-) => {
-  try {
+export const toggleSessionModel: AppRouteHandler<ToggleSessionModel> = orFail(
+  "Failed to toggle model for session",
+  async (c) => {
     const { sessionId, modelId } = c.req.valid("param")
     const { enabled } = c.req.valid("json")
     if (!getModel(modelId)) {
@@ -106,18 +88,12 @@ export const toggleSessionModel: AppRouteHandler<ToggleSessionModel> = async (
     }
     const pref = await dal.setSessionModel(modelId, sessionId, enabled)
     return c.json({ enabled: pref.enabled }, HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SESSIONS:MODEL:TOGGLE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to toggle model for session",
-    })
-  }
-}
+  },
+)
 
-export const listSessionModels: AppRouteHandler<ListSessionModels> = async (
-  c,
-) => {
-  try {
+export const listSessionModels: AppRouteHandler<ListSessionModels> = orFail(
+  "Failed to fetch session model prefs",
+  async (c) => {
     const { sessionId } = c.req.valid("param")
     const resolved = await resolveProviders(sessionId)
     return c.json(
@@ -138,10 +114,5 @@ export const listSessionModels: AppRouteHandler<ListSessionModels> = async (
       })),
       HttpStatusCodes.OK,
     )
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SESSIONS:MODEL:LIST] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to fetch session model prefs",
-    })
-  }
-}
+  },
+)
