@@ -1,30 +1,34 @@
-import { HOST } from "@/lib/constants"
-import { db, orm, schema } from "@/lib/db"
+import { db, orm, schema, uuid } from "@/lib/db"
 import type { DeviceType } from "@refine/schemas"
-import { randomUUIDv7 } from "bun"
 
-const map = (row: typeof schema.pairingTokens.$inferSelect) => ({
+const map = (row: typeof schema.pairingTokens.$inferSelect, host: string) => ({
   id: row.id,
   token: row.token,
   label: row.label,
   used: row.used,
   deviceType: row.deviceType,
   createdAt: row.createdAt.getTime(),
-  link: `${HOST}/pair?token=${row.token}&name=${encodeURIComponent(row.label)}&type=${row.deviceType}`,
+  link: `${host}/pair?token=${row.token}&name=${encodeURIComponent(
+    row.label,
+  )}&type=${row.deviceType}`,
 })
 
-export const getAll = async () => {
+export const getAll = async (host: string) => {
   const rows = await db.query.pairingTokens.findMany({
     orderBy: (t) => [orm.desc(t.createdAt)],
   })
-  return rows.map(map)
+  return rows.map((row) => map(row, host))
 }
 
-export const create = async (label: string, deviceType: DeviceType) => {
-  const token = randomUUIDv7()
+export const create = async (
+  label: string,
+  deviceType: DeviceType,
+  host: string,
+) => {
+  const token = uuid()
   const [row] = await db
     .insert(schema.pairingTokens)
     .values({ token, label, deviceType })
     .returning()
-  return map(row!)
+  return map(row!, host)
 }

@@ -1,41 +1,25 @@
 import { db, orm, paginate, schema } from "@/lib/db"
+import { mapHistoryItem, newestFirst } from "@/lib/history"
 import type { HistoryQuery } from "@refine/schemas"
 
 export const list = async (query: HistoryQuery) => {
   const rows = await db.query.history.findMany({
-    ...paginate.options(query, {
-      where: orm.eq(schema.history.isPrivate, false),
-      column: schema.history.id,
-      order: [orm.desc(schema.history.createdAt), orm.desc(schema.history.id)],
-      direction: "desc",
-    }),
+    ...newestFirst(query, orm.eq(schema.history.isPrivate, false)),
     with: { session: true },
   })
-  type Row = typeof schema.history.$inferSelect & {
-    session: typeof schema.sessions.$inferSelect | null
-  }
-  return paginate.format(rows as Row[], {
-    limit: query.limit,
-    getCursor: (item: Row) => item.id,
-    map: (item: Row) => ({
-      id: item.id,
-      source: item.source,
-      refined: item.refined,
-      modelId: item.modelId,
-      toneSlug: item.toneSlug,
-      createdAt: item.createdAt.getTime(),
-      deviceName: item.session?.deviceName ?? null,
-      sessionId: item.sessionId,
-    }),
-  })
+  return paginate.format(rows, query.limit, (row) => ({
+    ...mapHistoryItem(row),
+    deviceName: row.session?.deviceName ?? null,
+    sessionId: row.sessionId,
+  }))
 }
 
 export const remove = async (id: string) => {
-  const [deleted] = await db
+  const deleted = await db
     .delete(schema.history)
     .where(orm.eq(schema.history.id, id))
-    .returning()
-  return deleted ?? null
+    .returning({ id: schema.history.id })
+  return deleted.length > 0
 }
 
 export const removeAll = async () => {

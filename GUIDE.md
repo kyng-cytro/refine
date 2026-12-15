@@ -4,13 +4,36 @@
 
 ## Prerequisites
 
-- Docker
-- A domain or stable IP reachable from your devices
+- A Cloudflare account, or Docker with a domain or stable IP reachable from your devices
 - An API key from at least one provider (OpenAI, Anthropic, Google AI)
 
 ---
 
-## Deploy
+## Deploy on Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/kyng-cytro/refine)
+
+Cloudflare copies this repo to your GitHub or GitLab account, creates a D1 database, and deploys the server as a Worker. You'll be asked for two secrets:
+
+- `ADMIN_TOKEN`: your admin panel password. Pick something long and random.
+- `ENCRYPTION_KEY`: encrypts your provider API keys. Generate one with `openssl rand -hex 16` and keep a copy, because changing it later makes saved keys unreadable.
+
+When it finishes, open `https://<your-worker>.workers.dev/admin/` and continue with [Initial setup](#initial-setup).
+
+To deploy from your own machine instead:
+
+```bash
+git clone https://github.com/kyng-cytro/refine && cd refine
+bun install
+bunx wrangler login
+bun run deploy
+bunx wrangler secret put ADMIN_TOKEN
+bunx wrangler secret put ENCRYPTION_KEY
+```
+
+---
+
+## Deploy with Docker
 
 The server is published as a prebuilt image at `ghcr.io/kyng-cytro/refine` — no need to clone or build. Run it with a persistent volume for the SQLite database:
 
@@ -61,6 +84,12 @@ Under **Devices** in the admin panel:
 
 ## Updating
 
+### Cloudflare
+
+In your copy of the repo, open **Actions → Update Refine → Run workflow**. It pulls in the latest version, and Cloudflare redeploys on the push. Your `wrangler.jsonc` and workflow files are left alone; any other edits you made to the code are overwritten.
+
+### Docker
+
 ```bash
 docker pull ghcr.io/kyng-cytro/refine:latest
 docker rm -f refine
@@ -73,13 +102,16 @@ Your data is preserved in the `refine-data` volume; migrations run automatically
 
 ## Environment variables
 
+On Docker, pass these with `-e`. On Cloudflare, add them under **Settings → Variables and Secrets**. `PORT`, `DATABASE_URL` and `TURSO_AUTH_TOKEN` are Docker only.
+
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `HOST` | No | `http://localhost:3000` | Public URL — used in pairing links |
+| `HOST` | No | The address you open it on | Public URL — used in pairing links. Set it when running behind a reverse proxy |
 | `PORT` | No | `3000` | Port the server listens on |
 | `APP_ENV` | No | `production` | `development` / `production` / `test` |
 | `LOG_LEVEL` | No | `info` | `trace` / `debug` / `info` / `warn` / `error` / `fatal` |
 | `DATABASE_URL` | No | `file:/data/refine.db` | Local file path or remote libsql URL |
 | `TURSO_AUTH_TOKEN` | No | — | Auth token for remote libsql / Turso |
-| `ADMIN_TOKEN` | Yes | — | Bearer token for all admin endpoints |
+| `HISTORY_RETENTION_DAYS` | No | `0` | Delete history older than this many days (`0` keeps it forever) |
+| `ADMIN_TOKEN` | Yes | — | Password for the admin panel and admin endpoints |
 | `ENCRYPTION_KEY` | Yes | — | Key for encrypting provider API keys at rest |

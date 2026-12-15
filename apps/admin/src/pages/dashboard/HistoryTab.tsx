@@ -66,11 +66,12 @@ export default function HistoryTab() {
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>
   if (error) return <p className="text-destructive text-sm">{error}</p>
 
-  if (items.length === 0) return (
-    <div className="rounded-lg border border-dashed p-8 text-center">
-      <p className="text-sm text-muted-foreground">No refinements yet.</p>
-    </div>
-  )
+  if (items.length === 0)
+    return (
+      <div className="rounded-lg border border-dashed p-8 text-center">
+        <p className="text-sm text-muted-foreground">No refinements yet.</p>
+      </div>
+    )
 
   return (
     <div className="space-y-3">
@@ -90,10 +91,15 @@ export default function HistoryTab() {
       {items.map((item) => (
         <div key={item.id} className="rounded-lg border p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium">{item.modelId} · {item.toneSlug}</span>
+            <span className="text-xs font-medium">
+              {item.modelId} · {item.toneSlug}
+            </span>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs text-muted-foreground">
-                {item.deviceName ?? <span className="italic">deleted device</span>} · {new Date(item.createdAt).toLocaleString()}
+                {item.deviceName ?? (
+                  <span className="italic">deleted device</span>
+                )}{" "}
+                · {new Date(item.createdAt).toLocaleString()}
               </span>
               <Button
                 variant="ghost"
@@ -106,7 +112,9 @@ export default function HistoryTab() {
             </div>
           </div>
           <div className="flex gap-3 items-start">
-            <p className="text-sm text-muted-foreground flex-1 line-clamp-3">{item.source}</p>
+            <p className="text-sm text-muted-foreground flex-1 line-clamp-3">
+              {item.source}
+            </p>
             <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-0.5" />
             <p className="text-sm flex-1 line-clamp-3">{item.refined}</p>
           </div>
@@ -114,7 +122,12 @@ export default function HistoryTab() {
       ))}
 
       {hasMore && (
-        <Button variant="outline" className="w-full" onClick={loadMore} disabled={loadingMore}>
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={loadMore}
+          disabled={loadingMore}
+        >
           {loadingMore ? "Loading…" : "Load More"}
         </Button>
       )}

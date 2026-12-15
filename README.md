@@ -5,14 +5,16 @@ An unintrusive, self-hosted text refinement tool. Select text anywhere — on yo
 No subscriptions. No shared infrastructure. You control the models, the tones, and the keys.
 
 **The pieces:**
-- **API** — Hono server (Bun) that holds your provider credentials and handles refinements
+- **API** — Hono server (Bun or Cloudflare Workers) that holds your provider credentials and handles refinements
 - **Admin panel** — React SPA for managing providers, devices, and pairing tokens
 - **Desktop app** — Windows/macOS/Linux (Electron). A global shortcut refines selected text in place, with a system tray for quick model/tone switching and a full window UI
 - **Mobile app** — Android. Dedicated input surface plus a system context-menu action for refining selected text in-place
 
-The server ships as a container image on GHCR (`ghcr.io/kyng-cytro/refine`); desktop installers and the Android APK are attached to each [GitHub release](https://github.com/kyng-cytro/refine/releases).
+The server deploys to Cloudflare Workers or runs from a container image on GHCR (`ghcr.io/kyng-cytro/refine`); desktop installers and the Android APK are attached to each [GitHub release](https://github.com/kyng-cytro/refine/releases).
 
-**[→ Self-Hosting Guide](GUIDE.md)**
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/kyng-cytro/refine)
+
+Deploy to your own Cloudflare account, or run the Docker image on your own infrastructure. The **[Self-Hosting Guide](GUIDE.md)** covers both.
 
 ---
 
@@ -50,7 +52,7 @@ refine/
 │   ├── desktop/    Electron desktop app (Windows/macOS/Linux)
 │   └── mobile/     Expo React Native app (Android only)
 ├── packages/
-│   ├── db/         Drizzle ORM schema, migrations, seed
+│   ├── db/         Drizzle ORM schema and migrations
 │   ├── models/     Provider/model catalog + icons
 │   ├── schemas/    Zod types shared across API, admin, SDK, apps
 │   └── sdk/        Typed API client used by mobile and desktop
@@ -64,22 +66,24 @@ refine/
 
 ```bash
 bun install
-bun run db:migrate && bun run db:seed
+bun run db:migrate
 bun run dev
 ```
 
-Copy `apps/api/.env.example` to `apps/api/.env` before running.
+Copy `apps/api/.env.sample` to `apps/api/.env` before running. `cf:dev` reads `ADMIN_TOKEN` and `ENCRYPTION_KEY` from a `.dev.vars` file in the repo root instead.
 
 | Command | What it does |
 |---|---|
 | `bun run dev` | API + admin dev servers |
 | `bun run api:dev` | API only |
 | `bun run admin:dev` | Admin only |
-| `bun run admin:build` | Production build (outputs to `apps/api/public/admin/`) |
+| `bun run build` | Production build of the server and admin |
+| `bun run build:all` | Production build of every app |
 | `bun run type-check` | TypeScript across all packages |
 | `bun run db:generate` | Generate migration SQL from schema changes |
 | `bun run db:migrate` | Run pending migrations |
-| `bun run db:seed` | Seed default data |
+| `bun run cf:dev` | API + admin on the local Workers runtime with a local D1 |
+| `bun run deploy` | Build, migrate D1 and deploy to Cloudflare |
 | `bun run desktop:dev` | Electron desktop app in dev |
 | `bun run desktop:dist` | Build desktop installers for the current OS |
 | `bun run mobile:android` | Build and run Android app |

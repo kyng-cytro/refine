@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "refine",
+  "main": "apps/api/src/platforms/cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "vars": { "APP_ENV": "production" },
+  "assets": {
+    "directory": "apps/api/public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "refine",
+      "migrations_dir": "packages/db/drizzle"
+    }
+  ],
+  "triggers": { "crons": ["0 */12 * * *"] },
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": { "enabled": true }
+}

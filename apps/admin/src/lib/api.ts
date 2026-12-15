@@ -28,8 +28,8 @@ async function request<T>(
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText)
-    throw new Error(text || `HTTP ${res.status}`)
+    const error = await res.json().catch(() => null)
+    throw new Error(error?.message ?? `HTTP ${res.status}`)
   }
   if (res.status === 204) return undefined as T
   return res.json()

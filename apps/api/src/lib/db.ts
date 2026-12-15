@@ -1,9 +1,7 @@
-import { getClient, orm, paginate, schema } from "@refine/db"
-import { env } from "bun"
+import { db } from "#platform"
+import { orm, paginate, schema, uuid } from "@refine/db"
 
-const { db } = getClient(env.DATABASE_URL, env.TURSO_AUTH_TOKEN)
-
-export { db, orm, paginate, schema }
+export { db, orm, paginate, schema, uuid }
 
 // Drizzle wraps driver errors, so the constraint message lives on `cause`.
 export const isUniqueViolation = (error: unknown): boolean => {

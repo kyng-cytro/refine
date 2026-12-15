@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { api } from "@/lib/api"
-import type { AdminProviderState } from "@refine/schemas"
 import { PROVIDERS, getModels, type ModelProvider } from "@refine/models"
 import {
   ProviderAccordion,
@@ -46,7 +45,7 @@ export default function ProvidersTab() {
   useEffect(() => {
     api.providers
       .list()
-      .then((states: AdminProviderState[]) => {
+      .then((states) => {
         for (const { provider, enabled, hasKey } of states) {
           updateForm(provider, { enabled, hasKey })
         }
@@ -55,7 +54,7 @@ export default function ProvidersTab() {
         )
         setModels((prev) => ({ ...prev, ...Object.fromEntries(enabledModels) }))
       })
-      .catch(() => {})
+      .catch(() => setError("Failed to load providers."))
   }, [])
 
   const save = async (p: ModelProvider) => {
@@ -97,12 +96,7 @@ export default function ProvidersTab() {
 
   const entries: ProviderEntry[] = PROVIDERS.map((p) => ({
     provider: p.id,
-    apiKey: forms[p.id].apiKey,
-    showKey: forms[p.id].showKey,
-    saving: forms[p.id].saving,
-    saved: forms[p.id].saved,
-    enabled: forms[p.id].enabled,
-    hasKey: forms[p.id].hasKey,
+    ...forms[p.id],
     onKeyChange: (apiKey) => updateForm(p.id, { apiKey }),
     onToggleShow: () => updateForm(p.id, { showKey: !forms[p.id].showKey }),
     onSave: () => save(p.id),

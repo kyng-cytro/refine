@@ -1,5 +1,6 @@
 import { isModelEnabledForSession } from "@/lib/availability"
 import type { AppRouteHandler, AuthenticatedContext } from "@/lib/context"
+import { orFail } from "@/lib/errors"
 import {
   createProviderInstance,
   getGenerationOptions,
@@ -12,18 +13,23 @@ import { generateText } from "ai"
 import { HTTPException } from "hono/http-exception"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
-class BadRequest extends Error {}
+const badRequest = (message: string) =>
+  new HTTPException(HttpStatusCodes.BAD_REQUEST, { message })
 
-const resolve = async (modelId: string, toneSlug: string, sessionId: string) => {
+const resolveRequest = async (
+  modelId: string,
+  toneSlug: string,
+  sessionId: string,
+) => {
   const config = getModel(modelId)
-  if (!config) throw new BadRequest("Unknown model")
+  if (!config) throw badRequest("Unknown model")
   if (!(await isModelEnabledForSession(modelId, sessionId))) {
-    throw new BadRequest("Model not available on this server")
+    throw badRequest("Model not available on this server")
   }
   const provider = await dal.getProvider(config.provider)
-  if (!provider) throw new BadRequest("Provider not configured on this server")
+  if (!provider) throw badRequest("Provider not configured on this server")
   const tone = await dal.resolveTone(sessionId, toneSlug)
-  if (!tone) throw new BadRequest("Tone not found")
+  if (!tone) throw badRequest("Tone not found")
   return { config, provider, tone }
 }
 
@@ -37,20 +43,19 @@ const computeCost = (
   return { input, output, total: input + output }
 }
 
-export const refine: AppRouteHandler<Refine, AuthenticatedContext> = async (
-  c,
-) => {
-  const {
-    text,
-    modelId,
-    toneSlug,
-    save,
-    private: isPrivate,
-  } = c.req.valid("json")
-  const { session } = c.var
+export const refine: AppRouteHandler<Refine, AuthenticatedContext> = orFail(
+  "Refinement failed",
+  async (c) => {
+    const {
+      text,
+      modelId,
+      toneSlug,
+      save,
+      private: isPrivate,
+    } = c.req.valid("json")
+    const { session } = c.var
 
-  try {
-    const { config, provider, tone } = await resolve(
+    const { config, provider, tone } = await resolveRequest(
       modelId,
       toneSlug,
       session.id,
@@ -91,13 +96,5 @@ export const refine: AppRouteHandler<Refine, AuthenticatedContext> = async (
       cost: computeCost(config.cost, usage),
     })
     return c.json({ refined }, HttpStatusCodes.OK)
-  } catch (error) {
-    if (error instanceof BadRequest) {
-      return c.json({ message: error.message }, HttpStatusCodes.BAD_REQUEST)
-    }
-    c.var.logger.error(`[REFINE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Refinement failed",
-    })
-  }
-}
+  },
+)

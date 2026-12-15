@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   release:
+    if: github.repository == 'kyng-cytro/refine'
     runs-on: ubuntu-latest
     outputs:
       published: ${{ steps.changesets.outputs.published }}

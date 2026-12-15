@@ -18,53 +18,50 @@ import {
   Smartphone,
 } from "lucide-react"
 
-type Page = "usage" | "devices" | "tones" | "history" | "providers"
-
-const NAV: { id: Page; label: string; icon: React.ReactNode }[] = [
-  { id: "usage", label: "Usage", icon: <BarChart3 className="h-4 w-4" /> },
-  { id: "devices", label: "Devices", icon: <Smartphone className="h-4 w-4" /> },
+const PAGES = [
   {
-    id: "tones",
-    label: "Tones",
-    icon: <MessageSquareQuote className="h-4 w-4" />,
-  },
-  { id: "history", label: "History", icon: <History className="h-4 w-4" /> },
-  {
-    id: "providers",
-    label: "Providers",
-    icon: <KeyRound className="h-4 w-4" />,
-  },
-]
-
-const PAGE_META: Record<Page, { title: string; description: string }> = {
-  usage: {
     title: "Usage",
     description: "Refinement volume and token usage across all devices.",
+    Icon: BarChart3,
+    Content: UsageTab,
+    width: "max-w-5xl",
   },
-  devices: {
+  {
     title: "Devices",
     description: "Manage connected devices and generate pairing tokens.",
+    Icon: Smartphone,
+    Content: DevicesTab,
+    width: "max-w-3xl",
   },
-  tones: {
+  {
     title: "Tones",
     description: "Global tones available to all users.",
+    Icon: MessageSquareQuote,
+    Content: TonesTab,
+    width: "max-w-3xl",
   },
-  history: {
+  {
     title: "History",
     description: "Refinement history across all connected devices.",
+    Icon: History,
+    Content: HistoryTab,
+    width: "max-w-3xl",
   },
-  providers: {
+  {
     title: "Providers",
     description: "Configure AI provider API keys and enable models.",
+    Icon: KeyRound,
+    Content: ProvidersTab,
+    width: "max-w-3xl",
   },
-}
+]
 
 interface Props {
   onSignOut: () => void
 }
 
 export default function Dashboard({ onSignOut }: Props) {
-  const [page, setPage] = useState<Page>("usage")
+  const [page, setPage] = useState(PAGES[0])
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const signOut = () => {
@@ -72,12 +69,10 @@ export default function Dashboard({ onSignOut }: Props) {
     onSignOut()
   }
 
-  const navigate = (id: Page) => {
-    setPage(id)
+  const navigate = (next: (typeof PAGES)[number]) => {
+    setPage(next)
     setSidebarOpen(false)
   }
-
-  const { title, description } = PAGE_META[page]
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -103,18 +98,18 @@ export default function Dashboard({ onSignOut }: Props) {
         <Separator />
 
         <nav className="flex-1 px-3 py-4 space-y-0.5">
-          {NAV.map(({ id, label, icon }) => (
+          {PAGES.map((p) => (
             <button
-              key={id}
-              onClick={() => navigate(id)}
+              key={p.title}
+              onClick={() => navigate(p)}
               className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
-                page === id
+                page === p
                   ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
             >
-              {icon}
-              {label}
+              <p.Icon className="h-4 w-4" />
+              {p.title}
             </button>
           ))}
         </nav>
@@ -144,20 +139,16 @@ export default function Dashboard({ onSignOut }: Props) {
             <Menu className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-lg font-semibold">{title}</h1>
+            <h1 className="text-lg font-semibold">{page.title}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {description}
+              {page.description}
             </p>
           </div>
         </header>
 
         <main className="flex-1 overflow-y-auto px-6 py-6 md:px-8">
-          <div className={page === "usage" ? "max-w-5xl" : "max-w-3xl"}>
-            {page === "usage" && <UsageTab />}
-            {page === "devices" && <DevicesTab />}
-            {page === "tones" && <TonesTab />}
-            {page === "history" && <HistoryTab />}
-            {page === "providers" && <ProvidersTab />}
+          <div className={page.width}>
+            <page.Content />
           </div>
         </main>
       </div>

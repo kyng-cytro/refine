@@ -1,3 +1,5 @@
-export * from "./client"
+export type { Database } from "./database"
+export * as orm from "drizzle-orm"
 export * as paginate from "./paginate"
 export * as schema from "./schema"
+export { uuid } from "./schema/uuid"

@@ -84,7 +84,6 @@ export const UsageOverviewSchema = z.object({
 export type AdminToken = z.infer<typeof AdminTokenSchema>
 export type AdminSession = z.infer<typeof AdminSessionSchema>
 export type AdminProviderState = z.infer<typeof AdminProviderStateSchema>
-export type AdminSessionModel = z.infer<typeof AdminSessionModelSchema>
 export type AdminSessionProvider = z.infer<typeof AdminSessionProviderSchema>
 export type SetupStatus = z.infer<typeof SetupStatusSchema>
 export type UsageOverview = z.infer<typeof UsageOverviewSchema>

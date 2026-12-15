@@ -1,48 +1,42 @@
 import type { AppRouteHandler } from "@/lib/context"
+import { orFail } from "@/lib/errors"
 import * as dal from "@/routes/admin/sessions/sessions.dal"
-import type { List, Remove, SetExpiry } from "@/routes/admin/sessions/sessions.routes"
-import { HTTPException } from "hono/http-exception"
+import type {
+  List,
+  Remove,
+  SetExpiry,
+} from "@/routes/admin/sessions/sessions.routes"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
-export const list: AppRouteHandler<List> = async (c) => {
-  try {
+export const list: AppRouteHandler<List> = orFail(
+  "Failed to fetch sessions",
+  async (c) => {
     return c.json(await dal.getAll(), HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SESSIONS:LIST] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to fetch sessions",
-    })
-  }
-}
+  },
+)
 
-export const expiry: AppRouteHandler<SetExpiry> = async (c) => {
-  try {
+export const expiry: AppRouteHandler<SetExpiry> = orFail(
+  "Failed to update session expiry",
+  async (c) => {
     const { id } = c.req.valid("param")
     const { expiresAt } = c.req.valid("json")
     const session = await dal.setExpiry(
       id,
       expiresAt === null ? null : new Date(expiresAt),
     )
-    if (!session) return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
+    if (!session)
+      return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
     return c.json(session, HttpStatusCodes.OK)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SESSIONS:EXPIRY] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to update session expiry",
-    })
-  }
-}
+  },
+)
 
-export const remove: AppRouteHandler<Remove> = async (c) => {
-  try {
+export const remove: AppRouteHandler<Remove> = orFail(
+  "Failed to revoke session",
+  async (c) => {
     const { id } = c.req.valid("param")
     const deleted = await dal.remove(id)
-    if (!deleted) return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
+    if (!deleted)
+      return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
     return c.body(null, HttpStatusCodes.NO_CONTENT)
-  } catch (error) {
-    c.var.logger.error(`[ADMIN:SESSIONS:DELETE] ${error}`)
-    throw new HTTPException(HttpStatusCodes.INTERNAL_SERVER_ERROR, {
-      message: "Failed to revoke session",
-    })
-  }
-}
+  },
+)
