@@ -34,7 +34,7 @@ jobs:
         run: bun run type-check
 
       - name: Build
-        run: bun run build
+        run: bun run build:all
 
       - name: Bundle Cloudflare Worker
         run: bunx wrangler deploy --dry-run
