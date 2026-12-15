@@ -1,5 +1,15 @@
 # @refine/api
 
+## 0.5.0
+
+### Minor Changes
+
+- 24fbc29: The server can now run on Cloudflare Workers with D1, alongside the existing Docker image, with a one-click deploy button. Pairing links use the address the server was opened on when `HOST` is unset, and the default tones are added once by a migration, so deleting one is permanent.
+
+  Error responses no longer include server stack traces and request headers are no longer logged. The admin shows readable error messages, and session expiry keeps the time you picked in your own timezone.
+
+- c8742c7: Devices can be re-paired from the admin. It issues a new QR code or link for an existing device, which keeps its history, tones and model overrides, and the old connection stops working.
+
 ## 0.4.0
 
 ### Minor Changes
