@@ -5,6 +5,9 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
+  "minify": true,
+  "keep_names": false,
+  "upload_source_maps": true,
   "vars": { "APP_ENV": "production" },
   "assets": {
     "directory": "apps/api/public",
