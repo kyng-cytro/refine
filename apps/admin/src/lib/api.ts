@@ -59,6 +59,8 @@ export const api = {
     list: () => request<AdminSession[]>("GET", "/admin/sessions"),
     expiry: (id: string, expiresAt: number | null) =>
       request<AdminSession>("PATCH", `/admin/sessions/${id}`, { expiresAt }),
+    repair: (id: string) =>
+      request<AdminToken>("POST", `/admin/sessions/${id}/pairing-token`),
     remove: (id: string) => request<void>("DELETE", `/admin/sessions/${id}`),
     listModels: (sessionId: string) =>
       request<AdminSessionProvider[]>(

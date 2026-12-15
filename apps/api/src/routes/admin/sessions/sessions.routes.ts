@@ -1,7 +1,11 @@
 import * as responses from "@/lib/helpers/responses"
 import { adminAuth } from "@/middlewares/auth"
 import { createRoute, z } from "@hono/zod-openapi"
-import { AdminSessionSchema, IdParamSchema } from "@refine/schemas"
+import {
+  AdminSessionSchema,
+  AdminTokenSchema,
+  IdParamSchema,
+} from "@refine/schemas"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 import { helpers } from "stoker/openapi"
 import { createErrorSchema } from "stoker/openapi/schemas"
@@ -53,6 +57,26 @@ export const expiry = createRoute({
   summary: "Set or clear session expiry",
 })
 
+export const repair = createRoute({
+  method: "post",
+  path: "/admin/sessions/{id}/pairing-token",
+  tags,
+  middleware: [adminAuth] as const,
+  request: {
+    params: IdParamSchema,
+  },
+  responses: {
+    [HttpStatusCodes.CREATED]: helpers.jsonContent(
+      AdminTokenSchema,
+      "Created token",
+    ),
+    ...responses.unauthorized,
+    ...responses.notFound,
+    ...responses.serverError,
+  },
+  summary: "Create a pairing token that reconnects an existing device",
+})
+
 export const remove = createRoute({
   method: "delete",
   path: "/admin/sessions/{id}",
@@ -72,4 +96,5 @@ export const remove = createRoute({
 
 export type List = typeof list
 export type SetExpiry = typeof expiry
+export type Repair = typeof repair
 export type Remove = typeof remove

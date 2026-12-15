@@ -1,11 +1,14 @@
 import type { AppRouteHandler } from "@/lib/context"
 import { orFail } from "@/lib/errors"
+import { publicUrl } from "@/lib/public-url"
 import * as dal from "@/routes/admin/sessions/sessions.dal"
 import type {
   List,
   Remove,
+  Repair,
   SetExpiry,
 } from "@/routes/admin/sessions/sessions.routes"
+import * as tokens from "@/routes/admin/tokens/tokens.dal"
 import * as HttpStatusCodes from "stoker/http-status-codes"
 
 export const list: AppRouteHandler<List> = orFail(
@@ -27,6 +30,24 @@ export const expiry: AppRouteHandler<SetExpiry> = orFail(
     if (!session)
       return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
     return c.json(session, HttpStatusCodes.OK)
+  },
+)
+
+export const repair: AppRouteHandler<Repair> = orFail(
+  "Failed to create re-pairing token",
+  async (c) => {
+    const session = await dal.find(c.req.valid("param").id)
+    if (!session)
+      return c.json({ message: "Not found" }, HttpStatusCodes.NOT_FOUND)
+    const token = await tokens.create(
+      {
+        label: session.deviceName,
+        deviceType: session.deviceType,
+        sessionId: session.id,
+      },
+      publicUrl(c),
+    )
+    return c.json(token, HttpStatusCodes.CREATED)
   },
 )
 

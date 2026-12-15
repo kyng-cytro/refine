@@ -12,8 +12,9 @@ router.get("/admin/*", serveAsset(), serveAsset("/admin/"))
 router.get("/pair", (c) => {
   const { token, name = "", type = "mobile" } = c.req.query()
   const url = encodeURIComponent(publicUrl(c))
+  const label = encodeURIComponent(name)
   return c.redirect(
-    `refine://pair?token=${token}&url=${url}&name=${name}&type=${type}`,
+    `refine://pair?token=${token}&url=${url}&name=${label}&type=${type}`,
   )
 })
 
