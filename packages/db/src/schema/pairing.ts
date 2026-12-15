@@ -1,6 +1,11 @@
 import { uuid } from "./uuid"
 import { relations } from "drizzle-orm"
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import {
+  type AnySQLiteColumn,
+  integer,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core"
 
 export const pairingTokens = sqliteTable("pairing_tokens", {
   id: text("id")
@@ -12,11 +17,15 @@ export const pairingTokens = sqliteTable("pairing_tokens", {
   deviceType: text("device_type", { enum: ["mobile", "desktop", "browser"] })
     .notNull()
     .default("mobile"),
+  sessionId: text("session_id").references((): AnySQLiteColumn => sessions.id, {
+    onDelete: "cascade",
+  }),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" })
-    .$defaultFn(() => new Date(Date.now() + 30 * 60 * 1000)),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).$defaultFn(
+    () => new Date(Date.now() + 30 * 60 * 1000),
+  ),
 })
 
 export const sessions = sqliteTable("sessions", {

@@ -15,8 +15,7 @@ export const list: AppRouteHandler<List> = orFail(
 export const create: AppRouteHandler<Create> = orFail(
   "Failed to create token",
   async (c) => {
-    const { label, deviceType } = c.req.valid("json")
-    const token = await dal.create(label, deviceType, publicUrl(c))
+    const token = await dal.create(c.req.valid("json"), publicUrl(c))
     return c.json(token, HttpStatusCodes.CREATED)
   },
 )

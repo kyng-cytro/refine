@@ -77,6 +77,7 @@ The admin panel is at `http://your-host:3000/admin/`.
 Under **Devices** in the admin panel:
 
 - View connected devices with their type (mobile/desktop/browser) and pairing label
+- Re-pair a device with a new QR code or link, for example after moving the server. It keeps its history, tones and overrides, and the old connection stops working
 - Set session expiry or revoke a session
 - Override model availability per device
 

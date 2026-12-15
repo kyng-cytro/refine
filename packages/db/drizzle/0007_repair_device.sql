@@ -1,0 +1,1 @@
+ALTER TABLE `pairing_tokens` ADD `session_id` text REFERENCES sessions(id) ON DELETE cascade;

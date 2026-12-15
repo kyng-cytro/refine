@@ -19,13 +19,11 @@ export const pair: AppRouteHandler<Pair> = orFail(
     const version = clientVersion(c)
     const rejected = unsupportedClient(c, token.deviceType, version)
     if (rejected) return rejected
-    const session = await dal.createSession(
-      token.id,
+    const sessionToken = await dal.startSession(token, {
       deviceName,
-      token.deviceType,
-      version,
-    )
-    return c.json({ sessionToken: session.sessionToken }, HttpStatusCodes.OK)
+      clientVersion: version,
+    })
+    return c.json({ sessionToken }, HttpStatusCodes.OK)
   },
 )
 

@@ -2,16 +2,21 @@ import { useState } from "react"
 import { api } from "@/lib/api"
 import { deviceTypeIcon } from "@/lib/device-type"
 import type { ModelProvider } from "@refine/models"
-import type { AdminSession, AdminSessionProvider } from "@refine/schemas"
+import type {
+  AdminSession,
+  AdminSessionProvider,
+  AdminToken,
+} from "@refine/schemas"
 import {
   LATEST_VERSIONS,
   MIN_CLIENT_VERSIONS,
   versionStatus,
 } from "@refine/versions"
+import { PairingTokenDisplay } from "@/components/pairing-token-display"
 import { ProviderAccordion } from "@/components/provider-accordion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ChevronDown, Clock, Settings2, Trash2 } from "lucide-react"
+import { ChevronDown, Clock, Link2, Settings2, Trash2 } from "lucide-react"
 
 function formatExpiry(expiresAt: number | null): string {
   if (!expiresAt) return "Never"
@@ -65,6 +70,9 @@ export function DeviceRow({
     session.expiresAt ? toDateTimeInput(session.expiresAt) : "",
   )
   const [savingExpiry, setSavingExpiry] = useState(false)
+
+  const [repairToken, setRepairToken] = useState<AdminToken | null>(null)
+  const [repairError, setRepairError] = useState("")
 
   const isExpired = session.expiresAt !== null && session.expiresAt < Date.now()
 
@@ -137,6 +145,19 @@ export function DeviceRow({
     }
   }
 
+  const toggleRepair = async () => {
+    setRepairError("")
+    if (repairToken) {
+      setRepairToken(null)
+      return
+    }
+    try {
+      setRepairToken(await api.sessions.repair(session.id))
+    } catch (err) {
+      setRepairError(err instanceof Error ? err.message : "Failed to re-pair.")
+    }
+  }
+
   return (
     <div
       className={`rounded-lg border overflow-hidden ${isExpired ? "opacity-60" : ""}`}
@@ -165,6 +186,18 @@ export function DeviceRow({
           <Button
             variant="ghost"
             size="icon"
+            title={
+              isExpired ? "Clear the session expiry first" : "Re-pair device"
+            }
+            className="text-muted-foreground hover:text-foreground"
+            disabled={isExpired}
+            onClick={toggleRepair}
+          >
+            <Link2 className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             className="text-muted-foreground hover:text-foreground"
             onClick={() => {
               setExpanded((v) => !v)
@@ -186,6 +219,22 @@ export function DeviceRow({
           </Button>
         </div>
       </div>
+
+      {repairError && (
+        <p className="border-t px-4 py-3 text-destructive text-sm">
+          {repairError}
+        </p>
+      )}
+
+      {repairToken && (
+        <div className="border-t px-4 py-3 bg-muted/30 space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Use this to reconnect {session.deviceName}. It keeps its history,
+            tones and overrides, and the old connection stops working.
+          </p>
+          <PairingTokenDisplay token={repairToken} />
+        </div>
+      )}
 
       {expanded && (
         <div className="border-t px-4 py-3 bg-muted/30 space-y-4">

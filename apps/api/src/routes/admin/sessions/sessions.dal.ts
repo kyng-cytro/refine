@@ -22,6 +22,9 @@ export const getAll = async () => {
   return rows.map(map)
 }
 
+export const find = (id: string) =>
+  db.query.sessions.findFirst({ where: orm.eq(schema.sessions.id, id) })
+
 export const setExpiry = async (id: string, expiresAt: Date | null) => {
   await db
     .update(schema.sessions)

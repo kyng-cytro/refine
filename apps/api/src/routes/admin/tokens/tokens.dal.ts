@@ -21,14 +21,12 @@ export const getAll = async (host: string) => {
 }
 
 export const create = async (
-  label: string,
-  deviceType: DeviceType,
+  data: { label: string; deviceType: DeviceType; sessionId?: string },
   host: string,
 ) => {
-  const token = uuid()
   const [row] = await db
     .insert(schema.pairingTokens)
-    .values({ token, label, deviceType })
+    .values({ ...data, token: uuid() })
     .returning()
   return map(row!, host)
 }
